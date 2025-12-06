@@ -1,0 +1,268 @@
+<Window x:Class="TemperatureHumidityMonitor.Views.EditAlarmRuleDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:TemperatureHumidityMonitor.Converters"
+        Title="编辑报警规则" Height="580" Width="550" 
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F5F5F5"
+        MinHeight="580">
+    <Window.Resources>
+        <converters:ParameterToChineseConverter x:Key="ParameterToChineseConverter"/>
+        
+        <!-- 标签样式 -->
+        <Style TargetType="Label">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+        
+        <!-- 输入框样式 -->
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        
+        <!-- ComboBox样式 -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        
+        <!-- 按钮样式 -->
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="MinWidth" Value="80"/>
+            <Setter Property="Margin" Value="5,0"/>
+        </Style>
+    </Window.Resources>
+    
+    <Grid Margin="25,25,25,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <TextBlock Grid.Row="0" Text="编辑报警规则" 
+                   FontSize="18" FontWeight="Bold" 
+                   Foreground="#2C3E50" 
+                   Margin="0,0,0,20"/>
+
+        <!-- 设备 -->
+        <Label Grid.Row="1" Content="设备:"/>
+        <StackPanel Grid.Row="2" Margin="0,0,0,15">
+            <ComboBox x:Name="DeviceComboBox"
+                      SelectedItem="{Binding DeviceId, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                      IsEditable="True"
+                      ToolTip="选择设备，或选择'全部设备'适用于所有设备">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="（全部设备：适用于所有设备）" 
+                       Foreground="#888888" FontSize="11" 
+                       Margin="0,3,0,0" 
+                       IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding DeviceId}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding DeviceId}" Value="">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding DeviceId}" Value="全部设备">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <!-- 参数 -->
+        <Label Grid.Row="3" Content="参数:"/>
+        <ComboBox Grid.Row="4" x:Name="ParameterComboBox" Margin="0,0,0,15"
+                  SelectedValue="{Binding Parameter, UpdateSourceTrigger=PropertyChanged}"
+                  SelectedValuePath="Tag"
+                  ToolTip="选择监控参数：温度或湿度">
+            <ComboBoxItem Content="温度" Tag="Temperature"/>
+            <ComboBoxItem Content="湿度" Tag="Humidity"/>
+        </ComboBox>
+
+        <!-- 操作符和阈值（并排显示） -->
+        <Grid Grid.Row="5" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="15"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 操作符 -->
+            <StackPanel Grid.Column="0">
+                <Label Content="操作符:" Margin="0,0,0,5"/>
+                <ComboBox x:Name="OperatorComboBox"
+                          SelectedValue="{Binding Operator, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedValuePath="Content"
+                          ToolTip="选择比较操作符">
+                    <ComboBoxItem Content="&gt;"/>
+                    <ComboBoxItem Content="&lt;"/>
+                    <ComboBoxItem Content="&gt;="/>
+                    <ComboBoxItem Content="&lt;="/>
+                </ComboBox>
+            </StackPanel>
+            
+            <!-- 阈值 -->
+            <StackPanel Grid.Column="2">
+                <Label Content="阈值:" Margin="0,0,0,5"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" x:Name="ThresholdTextBox" 
+                             Text="{Binding ThresholdValue, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"
+                             ToolTip="输入阈值数值"/>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" 
+                               FontSize="14" FontWeight="Bold" Margin="8,0,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Parameter}" Value="Temperature">
+                                        <Setter Property="Text" Value="℃"/>
+                                        <Setter Property="Foreground" Value="#E74C3C"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Parameter}" Value="Humidity">
+                                        <Setter Property="Text" Value="%RH"/>
+                                        <Setter Property="Foreground" Value="#3498DB"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <!-- 级别和持续时间（并排显示） -->
+        <Grid Grid.Row="6" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="15"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 级别 -->
+            <StackPanel Grid.Column="0">
+                <Label Content="级别:" Margin="0,0,0,5"/>
+                <ComboBox x:Name="LevelComboBox"
+                          SelectedValue="{Binding Level, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedValuePath="Content"
+                          ToolTip="选择报警级别">
+                    <ComboBoxItem Content="预警"/>
+                    <ComboBoxItem Content="一般"/>
+                    <ComboBoxItem Content="严重"/>
+                </ComboBox>
+            </StackPanel>
+            
+            <!-- 持续时间 -->
+            <StackPanel Grid.Column="2">
+                <Label Content="持续时间(秒):" Margin="0,0,0,5"/>
+                <TextBox x:Name="DelaySecondsTextBox"
+                         Text="{Binding DelaySeconds, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.ToolTip>
+                        <ToolTip MaxWidth="300">
+                            <StackPanel>
+                                <TextBlock Text="持续超限才触发报警（防止瞬时波动）" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBlock Text="示例：设置为 10 秒表示：" Margin="0,0,0,3"/>
+                                <TextBlock Text="• 温度需要连续 10 秒超过阈值才会触发报警" Margin="5,0,0,2"/>
+                                <TextBlock Text="• 如果中途恢复正常，计时会重置" Margin="5,0,0,2"/>
+                                <TextBlock Text="• 设置为 0 表示立即触发" Margin="5,0,0,2" Foreground="#FF9800"/>
+                            </StackPanel>
+                        </ToolTip>
+                    </TextBox.ToolTip>
+                </TextBox>
+            </StackPanel>
+        </Grid>
+        
+        <!-- 持续时间说明 -->
+        <TextBlock Grid.Row="7" Text="💡 提示：持续时间表示连续超限多少秒才触发报警，用于防止瞬时波动导致的误报" 
+                   Foreground="#7F8C8D" FontSize="11" 
+                   Margin="0,0,0,15" TextWrapping="Wrap"/>
+
+        <!-- 启用 -->
+        <CheckBox Grid.Row="8" Content="启用此规则" 
+                  IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" 
+                  FontSize="13" Margin="0,0,0,25"
+                  ToolTip="勾选后此规则将生效"/>
+
+        <!-- 分隔线 -->
+        <Separator Grid.Row="9" Margin="0,0,0,20"/>
+
+        <!-- 按钮 -->
+        <StackPanel Grid.Row="10" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="确定 (Enter)" Click="OkButton_Click" IsDefault="True"
+                    Background="#3498DB" Foreground="White" BorderThickness="0"
+                    Cursor="Hand" MinWidth="100" Padding="15,8"
+                    ToolTip="保存修改并关闭窗口（快捷键：Enter）">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Background" Value="#3498DB"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#2980B9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#21618C"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Content="取消 (Esc)" Click="CancelButton_Click" IsCancel="True"
+                    Background="#95A5A6" Foreground="White" BorderThickness="0"
+                    Cursor="Hand" MinWidth="100" Padding="15,8"
+                    ToolTip="取消修改并关闭窗口（快捷键：Esc）">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Background" Value="#95A5A6"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#7F8C8D"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#5D6D7E"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>
+
